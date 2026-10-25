@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Vendre un véhicule{% endblock %}
+{% block title %}Vendre un véhicule - Zundumu Garage{% endblock %}
 
 {% block body %}
     <div class="container py-5">
@@ -13,6 +13,7 @@
                     <div class="card-body p-5">
                         {{ form_start(form) }}
 
+                        {# Informations principales #}
                         <div class="row">
                             <div class="col-md-6">{{ form_row(form.brand) }}</div>
                             <div class="col-md-6">{{ form_row(form.model) }}</div>
@@ -24,9 +25,90 @@
                             <div class="col-md-4">{{ form_row(form.year) }}</div>
                         </div>
 
-                        <div class="mt-4">
-                            {{ form_rest(form) }}
+                        {# Champs manquants qui bloquaient la soumission #}
+                        <div class="row mt-3">
+                            <div class="col-md-4">{{ form_row(form.owners) }}</div>
+                            <div class="col-md-4">{{ form_row(form.displacement) }}</div>
+                            <div class="col-md-4">{{ form_row(form.power) }}</div>
                         </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-12">{{ form_row(form.title) }}</div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-12">{{ form_row(form.coverImage) }}</div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6">{{ form_row(form.fuel) }}</div>
+                            <div class="col-md-6">{{ form_row(form.transmission) }}</div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-12">{{ form_row(form.options) }}</div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-12">{{ form_row(form.description) }}</div>
+                        </div>
+
+                        {# --- SECTION GALERIE D'IMAGES DYNAMIQUE --- #}
+                        <div class="mt-5 border-top pt-4">
+                            <h4 class="fw-bold mb-1 text-dark"><i class="fas fa-images me-2 text-primary"></i>Galerie d'images</h4>
+                            <p class="text-muted small mb-4">Ajoutez les URLs et les légendes des photos pour alimenter le carrousel du véhicule.</p>
+
+                            {% set prototypeHtml %}
+                                <div class="card bg-light mb-3 border-0 shadow-sm" id="block___name__">
+                                    <div class="card-body">
+                                        <div class="row align-items-center">
+                                            <div class="col-10">
+                                                <div class="row">
+                                                    <div class="col-md-6">{{ form_row(form.images.vars.prototype.url) }}</div>
+                                                    <div class="col-md-6">{{ form_row(form.images.vars.prototype.caption) }}</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-2 text-end">
+                                                <button type="button" data-action="delete" data-target="#block___name__" class="btn btn-danger btn-sm">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endset %}
+
+                            <div id="ad_images" data-prototype="{{ prototypeHtml|e('html_attr') }}">
+                                {% for imageField in form.images %}
+                                    <div class="card bg-light mb-3 border-0 shadow-sm" id="block_{{ loop.index0 }}">
+                                        <div class="card-body">
+                                            <div class="row align-items-center">
+                                                <div class="col-10">
+                                                    <div class="row">
+                                                        <div class="col-md-6">{{ form_row(imageField.url) }}</div>
+                                                        <div class="col-md-6">{{ form_row(imageField.caption) }}</div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-2 text-end">
+                                                    <button type="button" data-action="delete" data-target="#block_{{ loop.index0 }}" class="btn btn-danger btn-sm">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <input type="hidden" id="widgets-counter" value="{{ form.images|length }}">
+
+                            <div class="form-group mt-3">
+                                <button type="button" id="add-image" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-plus me-1"></i> Ajouter une image
+                                </button>
+                            </div>
+                        </div>
+                        {# ----------------------------------------- #}
 
                         <div class="mt-5 d-grid">
                             <button type="submit" class="btn btn-primary btn-lg shadow">
@@ -34,10 +116,18 @@
                             </button>
                         </div>
 
+                        {# Marque explicitement le champ images comme rendu pour éviter l'affichage résiduel #}
+                        {% do form.images.setRendered() %}
+
                         {{ form_end(form) }}
                     </div>
                 </div>
             </div>
         </div>
     </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/ad.js') }}"></script>
 {% endblock %}

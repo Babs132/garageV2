@@ -23,3 +23,6 @@ security:
     access_control:
         - { path: ^/ads/new, roles: ROLE_ADMIN }
         - { path: ^/ads/.+/edit, roles: ROLE_ADMIN }
+
+    # Redirection automatique vers votre page stylée en cas d'accès refusé (403)
+    access_denied_url: /access-denied

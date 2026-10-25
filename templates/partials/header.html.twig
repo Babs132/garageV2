@@ -1,10 +1,13 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
     <div class="container-fluid">
-        <a class="navbar-brand fw-bold" href="{{ path('homepage') }}">BabsGarage</a>
+        <a class="navbar-brand fw-bold" href="{{ path('homepage') }}">
+            <i class="fas fa-car me-2"></i>Zundumu Garage
+        </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor01" aria-controls="navbarColor01" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
+
         <div class="collapse navbar-collapse" id="navbarColor01">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item">
@@ -14,27 +17,36 @@
                     <a class="nav-link" href="{{ path('ads_index') }}">Annonces</a>
                 </li>
             </ul>
-            <ul class="navbar-nav ms-auto me-5">
+
+            <ul class="navbar-nav ms-auto me-lg-4">
                 {% if app.user %}
                     <li class="nav-item dropdown">
                         <a href="#" class="nav-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" aria-expanded="false" id="accountDropdownLink">
                             {% if app.user.picture %}
                                 <img src="{{ app.user.picture }}" class="avatar-mini shadow-sm me-2" alt="Avatar" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">
+                            {% else %}
+                                <i class="fas fa-user-circle me-2 fs-5"></i>
                             {% endif %}
                             {{ app.user.firstName }} {{ app.user.lastName }}
                         </a>
                         <div class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="accountDropdownLink">
-                            
-                            {# Lien vers le Dashboard (Visible uniquement pour les administrateurs) #}
                             {% if is_granted('ROLE_ADMIN') %}
-                                <a href="{{ path('admin_dashboard') }}" class="dropdown-item fw-bold text-primary">Tableau de bord</a>
+                                <a href="{{ path('admin_dashboard') }}" class="dropdown-item fw-bold text-primary">
+                                    <i class="fas fa-chart-line me-2"></i>Tableau de bord
+                                </a>
                                 <div class="dropdown-divider"></div>
                             {% endif %}
 
-                            <a href="{{ path('account_index') }}" class="dropdown-item">Mon compte</a>
-                            <a href="{{ path('admin_ads_create') }}" class="dropdown-item">Ajouter une voiture</a>
+                            <a href="{{ path('account_index') }}" class="dropdown-item">
+                                <i class="fas fa-user me-2"></i>Mon compte
+                            </a>
+                            <a href="{{ path('ads_create') }}" class="dropdown-item">
+                                <i class="fas fa-plus-circle me-2"></i>Ajouter une voiture
+                            </a>
                             <div class="dropdown-divider"></div>
-                            <a href="{{ path('account_logout') }}" class="dropdown-item text-danger fw-bold">Déconnexion</a>
+                            <a href="{{ path('account_logout') }}" class="dropdown-item text-danger fw-bold">
+                                <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
+                            </a>
                         </div>
                     </li>
                 {% else %}

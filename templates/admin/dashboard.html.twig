@@ -1,31 +1,100 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Dashboard - BabsGarage{% endblock %}
+{% block title %}Tableau de bord Administrateur - Zundumu Garage{% endblock %}
 
 {% block body %}
-    <div class="container mt-5">
-        <h1 class="display-4">Statistiques du Garage</h1>
-        <p class="lead">Bienvenue, {{ app.user.fullName }} !</p>
+    <div class="container py-5">
+        <h1 class="mb-4 fw-bold text-primary">
+            <i class="fas fa-chart-line me-2"></i>Tableau de bord Administrateur
+        </h1>
 
-        <div class="row mt-4">
-            <div class="col-md-6 mb-3">
-                <div class="card bg-primary text-white shadow">
-                    <div class="card-body text-center p-5">
-                        <h4 class="card-title">Voitures en vente</h4>
-                        <p class="display-2">{{ stats.ads }}</p>
-                        <a href="{{ path('ads_index') }}" class="btn btn-light">Gérer les annonces</a>
+        {# Cartes de statistiques globales #}
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm bg-primary text-white p-3">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-white-50 mb-1">Total Annonces</h6>
+                            <h2 class="display-6 fw-bold mb-0">{{ stats.ads }}</h2>
+                        </div>
+                        <i class="fas fa-car fa-2x opacity-50"></i>
                     </div>
                 </div>
             </div>
 
-            <div class="col-md-6 mb-3">
-                <div class="card bg-success text-white shadow">
-                    <div class="card-body text-center p-5">
-                        <h4 class="card-title">Membres de l'équipe</h4>
-                        <p class="display-2">{{ stats.users }}</p>
-                        <a href="{{ path('ads_create') }}" class="btn btn-light">Ajouter un véhicule</a>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm bg-success text-white p-3">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-white-50 mb-1">Total Utilisateurs</h6>
+                            <h2 class="display-6 fw-bold mb-0">{{ stats.users }}</h2>
+                        </div>
+                        <i class="fas fa-users fa-2x opacity-50"></i>
                     </div>
                 </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm bg-warning text-dark p-3">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-dark-50 mb-1">Total Marques</h6>
+                            <h2 class="display-6 fw-bold mb-0">{{ stats.brands }}</h2>
+                        </div>
+                        <i class="fas fa-tags fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Tableau de gestion rapide des annonces récentes #}
+        <div class="card border-0 shadow-sm p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="h4 mb-0 fw-bold">
+                    <i class="fas fa-list me-2 text-primary"></i>Gestion des annonces
+                </h3>
+                <a href="{{ path('ads_create') }}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i> Ajouter une annonce
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Titre</th>
+                            <th>Marque / Modèle</th>
+                            <th>Prix</th>
+                            <th>Auteur</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ad in ads %}
+                            <tr>
+                                <td class="fw-bold">{{ ad.title }}</td>
+                                <td>{{ ad.brand ? ad.brand.nom : '-' }} {{ ad.model }}</td>
+                                <td><span class="badge bg-success">{{ ad.price|number_format(0, ',', ' ') }} €</span></td>
+                                <td>{{ ad.author ? ad.author.fullName : 'Inconnu' }}</td>
+                                <td class="text-end">
+                                    <a href="{{ path('ads_show', {'slug': ad.slug}) }}" class="btn btn-sm btn-outline-info" title="Voir">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ path('ads_edit', {'slug': ad.slug}) }}" class="btn btn-sm btn-outline-warning" title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{{ path('ads_delete', {'slug': ad.slug}) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette annonce ?')" title="Supprimer">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Aucune annonce enregistrée pour le moment.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>

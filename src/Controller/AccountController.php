@@ -87,6 +87,8 @@ class AccountController extends AbstractController
             $manager->flush();
 
             $this->addFlash('success', "Les données du profil ont été modifiées avec succès !");
+
+            return $this->redirectToRoute('account_index');
         }
 
         return $this->render('account/profile.html.twig', [

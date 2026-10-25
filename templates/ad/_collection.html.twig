@@ -20,7 +20,7 @@
     </div>
 {% endblock %}
 
-{# 2. Bloc qui définit le design d'une seule ligne d'image (une entrée) #}
+{# 2. Bloc qui définit le design d'une seule ligne d'image #}
 {% block _ad_images_entry_widget %}
     <div class="card bg-light mb-3 border-0 shadow-sm" id="block_{{ id }}">
         <div class="card-body">
@@ -28,7 +28,6 @@
                 <div class="col-10">
                     <div class="row">
                         <div class="col-md-6">
-                            {# Affiche uniquement le champ URL sans son label global s'il est déjà dans le sous-formulaire #}
                             {{ form_row(form.url) }}
                         </div>
                         <div class="col-md-6">
@@ -49,7 +48,7 @@
     </div>
 {% endblock %}
 
-{# 3. On enlève les labels automatiques pour éviter les répétitions inutiles #}
+{# 3. On enlève les labels automatiques #}
 {% block _ad_images_entry_row %}
     {{ form_widget(form) }}
 {% endblock %}
