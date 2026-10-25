@@ -5,24 +5,60 @@
 {% block body %}
     <div class="container py-5">
         <div class="row align-items-center">
+            
+            {# Colonne de gauche : Avatar, Nom et Rôle #}
             <div class="col-md-3 text-center">
-                <img src="{{ app.user.picture ?: 'https://via.placeholder.com/150' }}" class="img-fluid rounded-circle mb-3 shadow" alt="Avatar">
+                <img src="{{ app.user.picture ?: 'https://via.placeholder.com/150' }}" class="img-fluid rounded-circle mb-3 shadow" alt="Avatar" style="width: 150px; height: 150px; object-fit: cover;">
                 <h2>{{ app.user.firstName }} {{ app.user.lastName }}</h2>
-                <span class="badge bg-primary">Membre</span>
+                
+                {% if 'ROLE_ADMIN' in app.user.roles %}
+                    <span class="badge bg-danger">Administrateur</span>
+                {% else %}
+                    <span class="badge bg-primary">Membre</span>
+                {% endif %}
             </div>
+
+            {# Colonne de droite : Informations personnelles et Actions #}
             <div class="col-md-9">
                 <div class="card p-4 shadow-sm border-0">
                     <h3>Mes informations</h3>
                     <hr>
                     <p><strong>Email :</strong> {{ app.user.email }}</p>
-                    {# On affiche le premier rôle proprement #}
                     <p><strong>Rôle :</strong> {{ app.user.roles[0]|replace({'ROLE_': ''}) }}</p>
-                    <div class="mt-4">
+                    
+                    <div class="mt-4 d-flex flex-wrap gap-2">
                         <a href="{{ path('account_profile') }}" class="btn btn-outline-primary">Modifier mon profil</a>
-                        <a href="{{ path('ads_create') }}" class="btn btn-success ms-2">Ajouter une voiture</a>
+                        <a href="{{ path('ads_create') }}" class="btn btn-success">Ajouter une voiture</a>
+
+                        {# Bouton Tableau de bord visible uniquement pour l'administrateur #}
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <a href="{{ path('admin_dashboard') }}" class="btn btn-warning text-dark fw-bold">Tableau de bord</a>
+                        {% endif %}
                     </div>
                 </div>
             </div>
+
         </div>
+
+        {# Section optionnelle : Affichage des annonces du membre #}
+        <div class="mt-5">
+            <h4 class="mb-4">Mes annonces en ligne ({{ app.user.ads|length }})</h4>
+            <div class="row">
+                {% for ad in app.user.ads %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card shadow-sm h-100">
+                            {% if ad.coverImage %}
+                                <img src="{{ ad.coverImage }}" class="card-img-top" style="height: 150px; object-fit: cover;" alt="Image annonce">
+                            {% endif %}
+                            <div class="card-body">
+                                <h6 class="card-title">{{ ad.title }}</h6>
+                                <a href="{{ path('ads_show', {'slug': ad.slug}) }}" class="btn btn-sm btn-link p-0">Gérer l'annonce</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
     </div>
 {% endblock %}

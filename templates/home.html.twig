@@ -17,53 +17,30 @@
         <h1 class="mt-5 mb-4 text-uppercase fw-bold"><i class="fas fa-star text-warning"></i> Nos arrivages stars</h1>
 
         <div class="row">
-            <div class="col-md-4">
-                <div class="card bg-light mb-4 border-0 shadow-sm">
-                    <div class="card-header text-center bg-primary text-white">
-                        <strong>25 000 km</strong>, <span class="badge bg-warning text-dark">45 900 €</span>
-                    </div>
-                    <img src="https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=900&q=80" alt="Porsche 911" class="img-fluid">
-                    <div class="card-body">
-                        <h4 class="card-title">Porsche 911 Carrera</h4>
-                        <p class="card-text text-muted">
-                            Un état concours pour cette icône de la route. Entièrement révisée dans nos ateliers.
-                        </p>
-                        <a href="#" class="btn btn-secondary w-100">Détails techniques</a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card bg-light mb-4 border-0 shadow-sm">
-                    <div class="card-header text-center bg-primary text-white">
-                        <strong>12 500 km</strong>, <span class="badge bg-warning text-dark">32 500 €</span>
-                    </div>
-                    <img src="https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=900&q=80" alt="BMW M4" class="img-fluid">
-                    <div class="card-body">
-                        <h4 class="card-title">BMW M4 Competition</h4>
-                        <p class="card-text text-muted">
-                            Puissance brute et confort absolu. Transmission automatique et options full carbone.
-                        </p>
-                        <a href="#" class="btn btn-secondary w-100">Détails techniques</a>
+            {% for ad in ads %}
+                <div class="col-md-4">
+                    <div class="card bg-light mb-4 border-0 shadow-sm">
+                        <div class="card-header text-center bg-primary text-white">
+                            <strong>{{ ad.kilometers }} km</strong>, 
+                            <span class="badge bg-warning text-dark">{{ ad.price }} €</span>
+                        </div>
+                        
+                        <img src="{{ ad.coverImage }}" alt="{{ ad.title }}" class="img-fluid starsimg">
+                        
+                        <div class="card-body">
+                            <h4 class="card-title">{{ ad.title }}</h4>
+                            <p class="card-text text-muted">
+                                {{ ad.description ? ad.description|striptags|slice(0, 90) ~ '...' : 'Véhicule entièrement révisé et garanti dans nos ateliers.' }}
+                            </p>
+                            <a href="{{ path('ads_show', {'slug': ad.slug}) }}" class="btn btn-secondary w-100">Détails techniques</a>
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card bg-light mb-4 border-0 shadow-sm">
-                    <div class="card-header text-center bg-primary text-white">
-                        <strong>54 000 km</strong>, <span class="badge bg-warning text-dark">19 800 €</span>
-                    </div>
-                    <img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=900&q=80" alt="Audi A3" class="img-fluid">
-                    <div class="card-body">
-                        <h4 class="card-title">Audi A3 Sportback</h4>
-                        <p class="card-text text-muted">
-                            Le daily parfait. Économe en carburant (Diesel) avec une finition S-Line exclusive.
-                        </p>
-                        <a href="#" class="btn btn-secondary w-100">Détails techniques</a>
-                    </div>
+            {% else %}
+                <div class="col-12">
+                    <div class="alert alert-info text-center">Aucune annonce disponible pour le moment.</div>
                 </div>
-            </div>
+            {% endfor %}
         </div>
 
         <h1 class="mt-5 mb-4 text-uppercase fw-bold">Nos Experts Conseil</h1>

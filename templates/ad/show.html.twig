@@ -3,22 +3,29 @@
 {% block title %}BabsGarage - {{ ad.brand }} {{ ad.model }}{% endblock %}
 
 {% block body %}
+    {# En-tête de l'annonce avec image de fond #}
     <div class="annonce-title" style="background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url({{ ad.coverImage }}); background-size: cover; background-position: center; padding: 100px 0; color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">
         <div class="container text-center">
             <h1 class="display-3">{{ ad.title }}</h1>
-            <p class="lead">{{ ad.brand }} {{ ad.model }} - Édition {{ ad.year }}</p>
-            <p class="h2">
+            <p class="lead">{{ ad.brand ? ad.brand.nom : '' }} {{ ad.model }} &bull; Édition {{ ad.year }}</p>
+            <p class="h2 mt-3">
                 <strong>{{ ad.kilometers|number_format(0, ',', ' ') }} KM</strong> pour
                 <span class="badge bg-success">{{ ad.price|number_format(0, ',', ' ') }} €</span>
             </p>
 
             <div class="mt-4">
-                <a href="mailto:{{ ad.author.email }}" class="btn btn-primary btn-lg">Contacter le vendeur</a>
+                <a href="mailto:{{ ad.author.email }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-envelope me-1"></i> Contacter le vendeur
+                </a>
 
                 {# Gestion de l'annonce par l'auteur ou l'admin #}
                 {% if (app.user and app.user == ad.author) or is_granted("ROLE_ADMIN") %}
-                    <a href="{{ path('ads_edit', {'slug': ad.slug}) }}" class="btn btn-warning m-2">Modifier l'annonce</a>
-                    <a href="{{ path('ads_delete', {'slug': ad.slug}) }}" class="btn btn-danger m-2" onclick="return confirm('Supprimer cette voiture ?')">Supprimer</a>
+                    <a href="{{ path('ads_edit', {'slug': ad.slug}) }}" class="btn btn-warning m-2 text-dark fw-bold">
+                        <i class="fas fa-edit me-1"></i> Modifier l'annonce
+                    </a>
+                    <a href="{{ path('ads_delete', {'slug': ad.slug}) }}" class="btn btn-danger m-2" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette voiture ?')">
+                        <i class="fas fa-trash me-1"></i> Supprimer
+                    </a>
                 {% endif %}
             </div>
         </div>
@@ -26,16 +33,19 @@
 
     <div class="container mt-5">
         <div class="row">
-            <div class="col-md-8 mb-3">
+            {# Colonne de gauche : Description et Carrousel #}
+            <div class="col-md-8 mb-4">
                 <div class="card border-0 shadow-sm p-4 mb-4">
-                    <h3>Description du véhicule</h3>
+                    <h3 class="mb-3"><i class="fas fa-info-circle me-2 text-primary"></i>Description du véhicule</h3>
                     <hr>
-                    {{ ad.description | raw | nl2br }}
+                    <div class="text-secondary" style="line-height: 1.8;">
+                        {{ ad.description | raw | nl2br }}
+                    </div>
                 </div>
 
                 {# Carrousel d'images #}
                 {% if ad.images|length > 0 %}
-                    <div class="shadow rounded overflow-hidden">
+                    <div class="card border-0 shadow-sm overflow-hidden mb-4">
                         <div id="carCarousel" class="carousel slide" data-bs-ride="carousel">
                             <div class="carousel-indicators">
                                 {% for image in ad.images %}
@@ -45,10 +55,10 @@
                             <div class="carousel-inner">
                                 {% for image in ad.images %}
                                     <div class="carousel-item {% if loop.first %}active{% endif %}">
-                                        <img src="{{ image.url }}" class="d-block w-100" alt="Photo" style="height: 500px; object-fit: cover;">
+                                        <img src="{{ image.url }}" class="d-block w-100" alt="Photo véhicule" style="height: 450px; object-fit: cover;">
                                         {% if image.caption %}
-                                            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded">
-                                                <p>{{ image.caption }}</p>
+                                            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-2">
+                                                <p class="mb-0">{{ image.caption }}</p>
                                             </div>
                                         {% endif %}
                                     </div>
@@ -63,28 +73,88 @@
                         </div>
                     </div>
                 {% endif %}
+
+                {# ========================================== #}
+                {# SECTION COMMENTAIRES ET AVIS (Stylisée)     #}
+                {# ========================================== #}
+                <div class="card border-0 shadow-sm p-4 mt-5">
+                    <h3 class="mb-4"><i class="fas fa-comments me-2 text-primary"></i>Avis et Commentaires</h3>
+
+                    {# Formulaire d'ajout de commentaire #}
+                    {% if app.user %}
+                        <div class="card bg-light p-4 mb-4 border-0 shadow-sm">
+                            <h5 class="card-title mb-3 text-dark">Laisser un avis sur ce véhicule</h5>
+                            
+                            {{ form_start(commentForm) }}
+                                <div class="mb-3">
+                                    {{ form_label(commentForm.rating, 'Note sur 5', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                    {{ form_widget(commentForm.rating, {'attr': {'class': 'form-control'}}) }}
+                                    {{ form_errors(commentForm.rating) }}
+                                </div>
+
+                                <div class="mb-3">
+                                    {{ form_label(commentForm.content, 'Votre commentaire', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                    {{ form_widget(commentForm.content, {'attr': {'class': 'form-control', 'rows': 4, 'placeholder': 'Partagez votre avis...'}}) }}
+                                    {{ form_errors(commentForm.content) }}
+                                </div>
+
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-paper-plane me-1"></i> Publier mon avis
+                                </button>
+                            {{ form_end(commentForm) }}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info mb-4 shadow-sm">
+                            <i class="fas fa-info-circle me-1"></i> Vous devez vous <a href="{{ path('account_login') }}" class="alert-link">connecter</a> pour laisser un commentaire.
+                        </div>
+                    {% endif %}
+
+                    {# Liste des commentaires existants #}
+                    {% if ad.comments|length > 0 %}
+                        <div class="comments-list">
+                            {% for comment in ad.comments %}
+                                <div class="card mb-3 border-0 bg-light p-3 shadow-sm">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="mb-0 fw-bold text-primary">{{ comment.author.fullName }}</h6>
+                                        <span class="badge bg-warning text-dark">⭐ Note : {{ comment.rating }}/5</span>
+                                    </div>
+                                    <p class="card-text text-secondary mb-2">{{ comment.content }}</p>
+                                    <small class="text-muted"><i class="far fa-clock me-1"></i> Publié le {{ comment.createdAt|date('d/m/Y à H:i') }}</small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted fst-italic">Cette annonce n'a pas encore reçu de commentaire. Soyez le premier à donner votre avis !</p>
+                    {% endif %}
+                </div>
             </div>
 
-            {# Colonne de l'auteur #}
+            {# Colonne de droite : Carte de l'auteur #}
             <div class="col-md-4">
                 {% set a = ad.author %}
-                <div class="card border-0 shadow-sm p-4 text-center">
-                    {# ATTENTION : ici on utilise 'slug' car on vient de l'ajouter à l'entité #}
+                <div class="card border-0 shadow-sm p-4 text-center sticky-top" style="top: 20px;">
                     <a href="{{ path('user_show', {'slug': a.slug}) }}" class="text-decoration-none text-dark">
                         {% if a.picture %}
-                            <img src="{{ a.picture }}" alt="Avatar" class="rounded-circle shadow mb-3" style="width: 100px; height: 100px; object-fit: cover;">
+                            <img src="{{ a.picture }}" alt="Avatar" class="rounded-circle shadow mb-3 border border-3 border-primary" style="width: 100px; height: 100px; object-fit: cover;">
                         {% else %}
-                            <img src="https://via.placeholder.com/100" alt="Avatar par défaut" class="rounded-circle mb-3">
+                            <img src="https://via.placeholder.com/100" alt="Avatar par défaut" class="rounded-circle mb-3 shadow">
                         {% endif %}
-                        <h3>{{ a.fullName }}</h3>
+                        <h3 class="h4 fw-bold">{{ a.fullName }}</h3>
                     </a>
+                    
                     <hr>
-                    <p class="text-muted small"><em>" {{ a.introduction }} "</em></p>
-                    <span class="badge bg-secondary mb-3">{{ a.ads | length }} voiture(s) en vente</span>
+                    
+                    {% if a.introduction %}
+                        <p class="text-muted small fst-italic">" {{ a.introduction }} "</p>
+                    {% endif %}
+                    
+                    <span class="badge bg-primary mb-3 py-2">{{ a.ads | length }} voiture(s) en vente</span>
 
-                    <div class="text-start small">
-                        {{ a.description | raw | nl2br }}
-                    </div>
+                    {% if a.description %}
+                        <div class="text-start small text-secondary">
+                            {{ a.description | raw | nl2br }}
+                        </div>
+                    {% endif %}
                 </div>
             </div>
         </div>

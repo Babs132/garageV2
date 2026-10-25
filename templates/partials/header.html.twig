@@ -24,6 +24,13 @@
                             {{ app.user.firstName }} {{ app.user.lastName }}
                         </a>
                         <div class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="accountDropdownLink">
+                            
+                            {# Lien vers le Dashboard (Visible uniquement pour les administrateurs) #}
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <a href="{{ path('admin_dashboard') }}" class="dropdown-item fw-bold text-primary">Tableau de bord</a>
+                                <div class="dropdown-divider"></div>
+                            {% endif %}
+
                             <a href="{{ path('account_index') }}" class="dropdown-item">Mon compte</a>
                             <a href="{{ path('admin_ads_create') }}" class="dropdown-item">Ajouter une voiture</a>
                             <div class="dropdown-divider"></div>

@@ -24,8 +24,9 @@ class Ad
     #[ORM\Column(length: 255)]
     private ?string $slug = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $brand = null;
+    #[ORM\ManyToOne(inversedBy: 'ads')]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?Brand $brand = null;
 
     #[ORM\Column(length: 255)]
     private ?string $model = null;
@@ -70,9 +71,13 @@ class Ad
     #[ORM\OneToMany(mappedBy: 'ad', targetEntity: Image::class, orphanRemoval: true)]
     private Collection $images;
 
+    #[ORM\OneToMany(mappedBy: 'ad', targetEntity: Comment::class, orphanRemoval: true)]
+    private Collection $comments;
+
     public function __construct()
     {
         $this->images = new ArrayCollection();
+        $this->comments = new ArrayCollection();
     }
 
     #[ORM\PrePersist]
@@ -86,152 +91,186 @@ class Ad
     }
 
     public function getId(): ?int
-     {
-         return $this->id; 
+    {
+        return $this->id; 
     }
+
     public function getTitle(): ?string
     {
-         return $this->title; 
+        return $this->title; 
     }
+
     public function setTitle(string $title): self 
     {
-         $this->title = $title; 
-         return $this; 
+        $this->title = $title; 
+        return $this; 
     }
+
     public function getSlug(): ?string 
     {
-         return $this->slug; 
+        return $this->slug; 
     }
+
     public function setSlug(string $slug): self 
     { 
         $this->slug = $slug; 
         return $this; 
     }
-    public function getBrand(): ?string 
+
+    public function getBrand(): ?Brand 
     { 
         return $this->brand; 
     }
-    public function setBrand(string $brand): self 
+
+    public function setBrand(?Brand $brand): self 
     { 
         $this->brand = $brand; 
         return $this; 
     }
+
     public function getModel(): ?string 
     { 
         return $this->model; 
     }
+
     public function setModel(string $model): self 
     { 
-        $this->model = $model; return $this; 
+        $this->model = $model; 
+        return $this; 
     }
+
     public function getCoverImage(): ?string 
     { 
         return $this->coverImage; 
     }
+
     public function setCoverImage(string $coverImage): self 
     { 
         $this->coverImage = $coverImage;
-         return $this; 
+        return $this; 
     }
+
     public function getKilometers(): ?int 
     { 
         return $this->kilometers; 
     }
+
     public function setKilometers(int $kilometers): self 
     { 
         $this->kilometers = $kilometers; 
         return $this; 
     }
+
     public function getPrice(): ?float 
     { 
         return $this->price;
-   }
+    }
+
     public function setPrice(float $price): self 
     { 
         $this->price = $price; 
         return $this; 
     }
+
     public function getOwners(): ?int 
     { 
         return $this->owners; 
     }
+
     public function setOwners(int $owners): self 
     { 
         $this->owners = $owners; 
         return $this; 
     }
+
     public function getDisplacement(): ?string 
     { 
         return $this->displacement; 
     }
+
     public function setDisplacement(string $displacement): self 
     { 
         $this->displacement = $displacement; 
         return $this; 
     }
+
     public function getPower(): ?int 
     { 
         return $this->power; 
     }
+
     public function setPower(int $power): self 
     { 
         $this->power = $power; 
         return $this; 
     }
+
     public function getFuel(): ?string 
     { 
         return $this->fuel; 
     }
+
     public function setFuel(string $fuel): self 
     { 
         $this->fuel = $fuel; 
         return $this;
-     }
+    }
+
     public function getYear(): ?int 
     {
-         return $this->year; 
+        return $this->year; 
     }
+
     public function setYear(int $year): self 
     { 
         $this->year = $year; 
         return $this; 
     }
+
     public function getTransmission(): ?string 
     { 
         return $this->transmission; 
     }
+
     public function setTransmission(string $transmission): self 
     {
-         $this->transmission = $transmission; 
-         return $this;
-     }
+        $this->transmission = $transmission; 
+        return $this;
+    }
+
     public function getDescription(): ?string 
     { 
         return $this->description; 
     }
+
     public function setDescription(string $description): self 
     {
-         $this->description = $description; 
-         return $this; 
+        $this->description = $description; 
+        return $this; 
     }
+
     public function getOptions(): ?string 
     { 
         return $this->options; 
     }
+
     public function setOptions(?string $options): self 
     { 
         $this->options = $options; 
         return $this; 
     }
+
     public function getAuthor(): ?User 
     { 
         return $this->author;
-     }
+    }
+
     public function setAuthor(?User $author): self 
     { 
         $this->author = $author; 
         return $this;
-     }
+    }
+
     public function getImages(): Collection 
     { 
         return $this->images; 
@@ -250,6 +289,33 @@ class Ad
     {
         if ($this->images->removeElement($image)) {
             if ($image->getAd() === $this) { $image->setAd(null); }
+        }
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Comment>
+     */
+    public function getComments(): Collection
+    {
+        return $this->comments;
+    }
+
+    public function addComment(Comment $comment): self
+    {
+        if (!$this->comments->contains($comment)) {
+            $this->comments->add($comment);
+            $comment->setAd($this);
+        }
+        return $this;
+    }
+
+    public function removeComment(Comment $comment): self
+    {
+        if ($this->comments->removeElement($comment)) {
+            if ($comment->getAd() === $this) {
+                $comment->setAd(null);
+            }
         }
         return $this;
     }

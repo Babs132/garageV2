@@ -3,38 +3,36 @@
 namespace App\Controller;
 
 use App\Entity\Ad;
+use App\Entity\Comment;
 use App\Form\AdType;
-use App\Repository\AdRepository;
+use App\Form\CommentType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class AdController extends AbstractController
 {
-    /**
-     * Affiche la liste de toutes les annonces
-     */
     #[Route('/ads', name: 'ads_index')]
-    public function index(AdRepository $repo): Response
+    public function index(EntityManagerInterface $manager): Response
     {
+        $ads = $manager->getRepository(Ad::class)->findAll();
+
         return $this->render('ad/index.html.twig', [
-            'ads' => $repo->findAll()
+            'ads' => $ads,
         ]);
     }
 
-    /**
-     * Permet de créer une annonce
-     */
     #[Route('/ads/new', name: 'ads_create')]
     #[IsGranted('ROLE_USER')]
     public function create(Request $request, EntityManagerInterface $manager): Response
     {
         $ad = new Ad();
         $form = $this->createForm(AdType::class, $ad);
+
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -43,10 +41,7 @@ class AdController extends AbstractController
             $manager->persist($ad);
             $manager->flush();
 
-            $this->addFlash(
-                'success',
-                "L'annonce <strong>{$ad->getTitle()}</strong> a bien été enregistrée !"
-            );
+            $this->addFlash('success', "L'annonce a bien été enregistrée !");
 
             return $this->redirectToRoute('ads_show', [
                 'slug' => $ad->getSlug()
@@ -58,18 +53,47 @@ class AdController extends AbstractController
         ]);
     }
 
-    /**
-     * Permet d'afficher le formulaire d'édition
-     */
+    #[Route('/ads/{slug}', name: 'ads_show')]
+    public function show(
+        #[MapEntity(mapping: ['slug' => 'slug'])] Ad $ad, 
+        Request $request, 
+        EntityManagerInterface $manager
+    ): Response {
+        $comment = new Comment();
+        $form = $this->createForm(CommentType::class, $comment);
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->denyAccessUnlessGranted('ROLE_USER');
+
+            $comment->setAd($ad)
+                    ->setAuthor($this->getUser());
+
+            $manager->persist($comment);
+            $manager->flush();
+
+            $this->addFlash('success', "Votre commentaire a bien été pris en compte !");
+
+            return $this->redirectToRoute('ads_show', ['slug' => $ad->getSlug()]);
+        }
+
+        return $this->render('ad/show.html.twig', [
+            'ad' => $ad,
+            'commentForm' => $form->createView()
+        ]);
+    }
+
     #[Route('/ads/{slug}/edit', name: 'ads_edit')]
     #[IsGranted('ROLE_USER')]
     public function edit(
-        #[MapEntity(mapping: ['slug' => 'slug'])] Ad $ad,
-        Request $request,
+        #[MapEntity(mapping: ['slug' => 'slug'])] Ad $ad, 
+        Request $request, 
         EntityManagerInterface $manager
     ): Response {
-        if ($ad->getAuthor() !== $this->getUser() && !$this->isGranted('ROLE_ADMIN')) {
-            throw $this->createAccessDeniedException("Vous n'êtes pas le propriétaire de cette annonce !");
+        if ($this->getUser() !== $ad->getAuthor() && !$this->isGranted('ROLE_ADMIN')) {
+            $this->addFlash('error', "Vous n'êtes pas autorisé à modifier cette annonce.");
+            return $this->redirectToRoute('ads_show', ['slug' => $ad->getSlug()]);
         }
 
         $form = $this->createForm(AdType::class, $ad);
@@ -78,14 +102,9 @@ class AdController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $manager->flush();
 
-            $this->addFlash(
-                'success',
-                "L'annonce <strong>{$ad->getTitle()}</strong> a bien été modifiée !"
-            );
+            $this->addFlash('success', "L'annonce a bien été modifiée !");
 
-            return $this->redirectToRoute('ads_show', [
-                'slug' => $ad->getSlug()
-            ]);
+            return $this->redirectToRoute('ads_show', ['slug' => $ad->getSlug()]);
         }
 
         return $this->render('ad/edit.html.twig', [
@@ -94,44 +113,22 @@ class AdController extends AbstractController
         ]);
     }
 
-    /**
-     * Permet de supprimer une annonce
-     */
     #[Route('/ads/{slug}/delete', name: 'ads_delete')]
     #[IsGranted('ROLE_USER')]
     public function delete(
-        #[MapEntity(mapping: ['slug' => 'slug'])] Ad $ad,
+        #[MapEntity(mapping: ['slug' => 'slug'])] Ad $ad, 
         EntityManagerInterface $manager
     ): Response {
-        if ($ad->getAuthor() !== $this->getUser() && !$this->isGranted('ROLE_ADMIN')) {
-            throw $this->createAccessDeniedException("Droit de suppression refusé.");
+        if ($this->getUser() !== $ad->getAuthor() && !$this->isGranted('ROLE_ADMIN')) {
+            $this->addFlash('error', "Vous n'êtes pas autorisé à supprimer cette annonce.");
+            return $this->redirectToRoute('ads_show', ['slug' => $ad->getSlug()]);
         }
 
         $manager->remove($ad);
         $manager->flush();
 
-        $this->addFlash(
-            'success',
-            "L'annonce <strong>{$ad->getTitle()}</strong> a été supprimée."
-        );
+        $this->addFlash('success', "L'annonce a bien été supprimée.");
 
         return $this->redirectToRoute('ads_index');
-    }
-
-    /**
-     * Affiche une seule annonce
-     */
-    #[Route('/ads/{slug}', name: 'ads_show')]
-    public function show(string $slug, AdRepository $repo): Response
-    {
-        $ad = $repo->findOneBy(['slug' => $slug]);
-
-        if (!$ad) {
-            throw $this->createNotFoundException("L'annonce n'existe pas.");
-        }
-
-        return $this->render('ad/show.html.twig', [
-            'ad' => $ad
-        ]);
     }
 }
